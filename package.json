@@ -1,0 +1,25 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "devDependencies": {
+        "concurrently": "^10.0.3",
+        "laravel-vite-plugin": "^3.1",
+        "vite": "^8.0.0"
+    },
+    "optionalDependencies": {
+        "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@calendarjs/ce": "1.1.0",
+        "admin-lte": "4.10.2",
+        "bootstrap": "5.3.9",
+        "chart.js": "4.5.1",
+        "datatables.net-bs5": "3.1.6",
+        "leaflet": "1.9.4"
+    }
+}
