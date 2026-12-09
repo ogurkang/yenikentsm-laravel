@@ -40,7 +40,7 @@
                     <span class="market-page-title text-truncate">@yield('title')</span>
                 @else
                     <a class="market-brand" href="{{ url('/') }}" aria-label="{{ config('app.name') }}">
-                        <span>YENİKENT</span><span>SU</span><span>DAĞITIM</span><span>MERKEZİ</span>
+                        <img class="market-logo" src="{{ asset('images/ysdm.jpg') }}" alt="{{ config('app.name') }}">
                     </a>
                 @endauth
                 <div class="ms-auto d-flex align-items-center gap-2">
@@ -64,7 +64,7 @@
             <aside class="app-sidebar market-sidebar" id="market-sidebar" data-bs-theme="dark">
                 <div class="sidebar-brand">
                     <a class="market-brand" href="{{ route('companies.index') }}" aria-label="{{ config('app.name') }}">
-                        <span>YENİKENT</span><span>SU</span><span>DAĞITIM</span><span>MERKEZİ</span>
+                        <img class="market-logo" src="{{ asset('images/ysdm.jpg') }}" alt="{{ config('app.name') }}">
                     </a>
                 </div>
                 <div class="sidebar-wrapper">

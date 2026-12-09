@@ -10,15 +10,11 @@
                 <h1>Yenikent Su Dağıtım Merkezi</h1>
                 <p>Ürünlerinizi, müşterilerinizi ve teslimat planlarınızı tek bir yerden yönetin.</p>
                 <div class="d-flex flex-wrap gap-2">
-                    <a class="btn btn-primary btn-lg" href="{{ route('login') }}">Yönetim paneline giriş</a>
                     <a class="btn btn-outline-secondary btn-lg" href="#urunler">Ürünleri incele</a>
                 </div>
             </div>
             <div class="landing-hero-mark" aria-hidden="true">
-                <span>YENİKENT</span>
-                <span>SU</span>
-                <span>DAĞITIM</span>
-                <span>MERKEZİ</span>
+                <img src="{{ asset('images/ysdm.jpg') }}" alt="Yenikent Su Dağıtım Merkezi logosu">
             </div>
         </section>
 

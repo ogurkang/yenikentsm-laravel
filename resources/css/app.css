@@ -55,17 +55,20 @@ body {
 
 .landing-hero-mark {
     display: grid;
-    place-content: center;
+    place-items: center;
     min-height: 260px;
-    padding: 2rem;
+    padding: 1rem;
     border: 1px solid #a9f1ee;
     border-radius: 1.25rem;
-    color: #a9f1ee;
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: .14em;
-    line-height: 1.35;
-    text-align: center;
+    background: #fff;
+}
+
+.landing-hero-mark img {
+    display: block;
+    width: 100%;
+    max-width: 245px;
+    height: auto;
+    border-radius: .75rem;
 }
 
 .landing-section {
@@ -176,6 +179,14 @@ body {
     line-height: 1.2;
     text-align: center;
     text-decoration: none;
+}
+
+.market-logo {
+    display: block;
+    width: 10rem;
+    height: 3.4rem;
+    object-fit: contain;
+    border-radius: .4rem;
 }
 
 .market-sidebar .market-brand {
