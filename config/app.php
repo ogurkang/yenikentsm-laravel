@@ -15,6 +15,12 @@ return [
 
     'name' => env('APP_NAME', 'Yenikent Su Dağıtım Merkezi'),
 
+    'platform_admin' => [
+        'name' => env('PLATFORM_ADMIN_NAME', 'Ana Yönetici'),
+        'phone' => env('PLATFORM_ADMIN_PHONE'),
+        'password' => env('PLATFORM_ADMIN_PASSWORD'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
