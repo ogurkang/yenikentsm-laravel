@@ -229,6 +229,24 @@ body {
     font-weight: 600;
 }
 
+.company-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.company-list-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.company-list-main:hover strong {
+    color: var(--market-accent);
+}
+
 .market-content {
     max-width: 100rem;
     min-width: 0;

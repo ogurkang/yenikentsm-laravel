@@ -47,7 +47,8 @@ final class PlatformAdminController extends Controller
             'admin_password.confirmed' => 'Parola tekrarı eşleşmiyor.',
         ]);
 
-        DB::transaction(function () use ($data): void {
+        $actor = $request->user();
+        DB::transaction(function () use ($actor, $data): void {
             $admin = User::query()->create([
                 'name' => $data['admin_name'],
                 'email' => $data['admin_phone'].'@ysdm.local',
@@ -58,6 +59,14 @@ final class PlatformAdminController extends Controller
             DB::table('company_memberships')->insert(['company_id' => $company, 'user_id' => $admin->id, 'active' => true, 'is_owner' => true]);
             $profile = DB::table('permission_profiles')->insertGetId(['company_id' => $company, 'role' => 'admin', 'name' => 'Firma yöneticisi']);
             DB::table('company_profile_assignments')->insert(['company_id' => $company, 'user_id' => $admin->id, 'profile_id' => $profile]);
+            DB::table('company_history')->insert([
+                'company_id' => $company,
+                'actor_id' => $actor->getKey(),
+                'actor_name' => $actor->name,
+                'previous_name' => '—',
+                'new_name' => $data['company_name'],
+                'recorded_at' => now('UTC'),
+            ]);
 
             $permissions = DB::table('profile_permissions')->select('permission')->distinct()->pluck('permission');
             if ($permissions->isEmpty()) {
@@ -67,6 +76,51 @@ final class PlatformAdminController extends Controller
         });
 
         return to_route('companies.index')->with('status', 'Firma ve firma yöneticisi oluşturuldu.');
+    }
+
+    public function editCompany(Request $request, int $company): View
+    {
+        $this->authorizePlatformAdmin($request);
+        $entry = DB::table('companies')
+            ->leftJoin('company_memberships as membership', function ($join): void {
+                $join->on('membership.company_id', '=', 'companies.id')->where('membership.is_owner', true);
+            })
+            ->leftJoin('users as owner', 'owner.id', '=', 'membership.user_id')
+            ->where('companies.id', $company)
+            ->select('companies.id', 'companies.name', 'owner.name as owner_name', 'owner.phone as owner_phone')
+            ->first();
+        abort_if($entry === null, 404);
+
+        return view('management.platform-company-edit', ['company' => $entry]);
+    }
+
+    public function updateCompany(Request $request, int $company): RedirectResponse
+    {
+        $this->authorizePlatformAdmin($request);
+        $name = $request->validate(['name' => ['required', 'string', 'max:255']], ['name.required' => 'Firma adı zorunludur.'])['name'];
+        $actor = $request->user();
+
+        DB::transaction(function () use ($company, $actor, $name): void {
+            $record = DB::table('companies')->where('id', $company);
+            $previousName = $record->lockForUpdate()->value('name');
+            abort_if($previousName === null, 404);
+
+            if ($previousName === $name) {
+                return;
+            }
+
+            $record->update(['name' => $name]);
+            DB::table('company_history')->insert([
+                'company_id' => $company,
+                'actor_id' => $actor->getKey(),
+                'actor_name' => $actor->name,
+                'previous_name' => $previousName,
+                'new_name' => $name,
+                'recorded_at' => now('UTC'),
+            ]);
+        }, attempts: 3);
+
+        return to_route('companies.index')->with('status', 'Firma bilgileri güncellendi.');
     }
 
     public function account(Request $request): View

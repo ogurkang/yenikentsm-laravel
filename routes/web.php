@@ -70,6 +70,8 @@ Route::middleware('auth')->group(function (): void {
         return view('management.companies', ['companies' => $companies, 'isPlatformAdmin' => false]);
     })->name('companies.index');
     Route::post('/firmalar', [PlatformAdminController::class, 'storeCompany'])->name('companies.store');
+    Route::get('/firmalar/{company}/duzenle', [PlatformAdminController::class, 'editCompany'])->whereNumber('company')->name('companies.edit');
+    Route::put('/firmalar/{company}', [PlatformAdminController::class, 'updateCompany'])->whereNumber('company')->name('companies.update');
     Route::get('/hesabim', [PlatformAdminController::class, 'account'])->name('platform.account');
     Route::put('/hesabim', [PlatformAdminController::class, 'updateAccount'])->name('platform.account.update');
 

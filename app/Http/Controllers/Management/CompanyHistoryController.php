@@ -15,7 +15,7 @@ final class CompanyHistoryController extends Controller
 {
     public function index(Request $request, int $company, CompanyAuthorization $authorization): View
     {
-        $authorization->authorize($request->user(), $company, 'management.view');
+        $this->authorizeHistory($request, $company, $authorization);
 
         return view('management.history', [
             'company' => $company,
@@ -26,7 +26,7 @@ final class CompanyHistoryController extends Controller
 
     public function data(Request $request, int $company, CompanyAuthorization $authorization): JsonResponse
     {
-        $authorization->authorize($request->user(), $company, 'management.view');
+        $this->authorizeHistory($request, $company, $authorization);
 
         $columns = ['recorded_at', 'actor_name', 'previous_name', 'new_name'];
         $input = $request->validate([
@@ -78,8 +78,10 @@ final class CompanyHistoryController extends Controller
     public function rename(Request $request, int $company, CompanyAuthorization $authorization): RedirectResponse
     {
         $actor = $request->user();
-        $authorization->authorize($actor, $company, 'management.view');
-        $authorization->authorize($actor, $company, 'management.rename');
+        if (! $actor->isPlatformAdmin()) {
+            $authorization->authorize($actor, $company, 'management.view');
+            $authorization->authorize($actor, $company, 'management.rename');
+        }
         $name = $request->validate(['name' => ['required', 'string', 'max:255']])['name'];
 
         DB::transaction(function () use ($company, $actor, $name): void {
@@ -103,5 +105,14 @@ final class CompanyHistoryController extends Controller
         }, attempts: 3);
 
         return redirect()->route('management.dashboard', $company)->with('status', 'Firma adı kaydedildi.');
+    }
+
+    private function authorizeHistory(Request $request, int $company, CompanyAuthorization $authorization): void
+    {
+        abort_unless(DB::table('companies')->where('id', $company)->exists(), 404);
+
+        if (! $request->user()->isPlatformAdmin()) {
+            $authorization->authorize($request->user(), $company, 'management.view');
+        }
     }
 }

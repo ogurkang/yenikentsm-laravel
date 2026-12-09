@@ -2,7 +2,7 @@
 @section('title', 'Firma işlem geçmişi')
 
 @section('content')
-    <a href="{{ route('management.dashboard', $company) }}">Yönetim ekranına dön</a>
+    <a href="{{ auth()->user()->isPlatformAdmin() ? route('companies.index') : route('management.dashboard', $company) }}">{{ auth()->user()->isPlatformAdmin() ? '‹ Firmalara dön' : 'Yönetim ekranına dön' }}</a>
     <h1 class="h3 mt-3">Firma işlem geçmişi</h1>
     <div class="table-responsive">
         <table class="table" id="company-history" data-source="{{ route('management.history.data', $company) }}">

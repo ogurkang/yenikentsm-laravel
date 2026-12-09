@@ -2,12 +2,20 @@
 @section('title', 'Firmalar')
 
 @section('content')
-    <h1 class="h3 mb-3">Firmalar</h1>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-1">Firmalar</h1>
+            <p class="text-body-secondary mb-0">Kayıtlı firmalar ve firma yöneticileri</p>
+        </div>
+        @if ($isPlatformAdmin)
+            <a class="btn btn-primary" href="#firma-ekle">+ Firma ekle</a>
+        @endif
+    </div>
     @if (session('status'))
         <div class="alert alert-success" role="status">{{ session('status') }}</div>
     @endif
     @if ($isPlatformAdmin)
-        <div class="card mb-4">
+        <div class="card mb-4" id="firma-ekle">
             <div class="card-body">
                 <h2 class="h5">Yeni firma ve firma yöneticisi</h2>
                 <p class="text-body-secondary">Firma oluştururken o firmaya ait ilk yönetici hesabını da oluşturun.</p>
@@ -35,17 +43,28 @@
             </div>
         </div>
     @endif
-    <div class="list-group mb-3">
+    <div class="card">
+        <div class="card-header"><strong>Kayıtlı firmalar</strong></div>
+        <div class="list-group list-group-flush">
         @forelse ($companies as $company)
-            <a class="list-group-item list-group-item-action" href="{{ route('management.dashboard', $company->id) }}">
-                <strong>{{ $company->name }}</strong>
-                @if ($isPlatformAdmin && $company->owner_name)
-                    <span class="d-block text-body-secondary">Yönetici: {{ $company->owner_name }} · {{ $company->owner_phone }}</span>
+            <div class="list-group-item company-list-row">
+                <a class="company-list-main" href="{{ route('management.dashboard', $company->id) }}">
+                    <strong>{{ $company->name }}</strong>
+                    @if ($isPlatformAdmin && $company->owner_name)
+                        <span class="d-block text-body-secondary">Yönetici: {{ $company->owner_name }} · {{ $company->owner_phone }}</span>
+                    @endif
+                </a>
+                @if ($isPlatformAdmin)
+                    <div class="d-flex align-items-center gap-2">
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('companies.edit', $company->id) }}" title="Firma bilgilerini düzenle" aria-label="{{ $company->name }} firmasını düzenle">✎</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('management.history', $company->id) }}" title="Firma işlem geçmişi" aria-label="{{ $company->name }} firmasının işlem geçmişi">→</a>
+                    </div>
                 @endif
-            </a>
+            </div>
         @empty
-            <p class="text-body-secondary">Etkin firma üyeliğiniz bulunmuyor.</p>
+            <p class="text-body-secondary p-3 mb-0">Henüz kayıtlı firma bulunmuyor.</p>
         @endforelse
+        </div>
     </div>
     @if (method_exists($companies, 'previousPageUrl') && $companies->previousPageUrl())
         <a class="btn btn-outline-secondary" href="{{ $companies->previousPageUrl() }}">Önceki</a>

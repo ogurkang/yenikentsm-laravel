@@ -12,6 +12,12 @@ final class PlatformAdminTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
     public function test_platform_admin_can_create_a_company_and_assign_its_first_admin(): void
     {
         $platformAdmin = User::factory()->create(['phone' => '5551111111', 'is_platform_admin' => true]);
@@ -32,6 +38,8 @@ final class PlatformAdminTest extends TestCase
         $company = DB::table('companies')->where('name', 'Yeni Firma')->first();
         $this->assertDatabaseHas('company_memberships', ['company_id' => $company->id, 'user_id' => $admin->id, 'is_owner' => true]);
         $this->assertDatabaseHas('permission_profiles', ['company_id' => $company->id, 'role' => 'admin']);
+        $this->assertDatabaseHas('company_history', ['company_id' => $company->id, 'actor_id' => $platformAdmin->id, 'previous_name' => '—', 'new_name' => 'Yeni Firma']);
+        $this->actingAs($platformAdmin)->get(route('management.history', $company->id))->assertOk()->assertSee('Yeni Firma')->assertSee($platformAdmin->name);
     }
 
     public function test_platform_admin_can_update_their_phone_and_password(): void
@@ -49,6 +57,18 @@ final class PlatformAdminTest extends TestCase
         $this->assertSame('Güncel Ana Yönetici', $platformAdmin->name);
         $this->assertSame('5554444444', $platformAdmin->phone);
         $this->assertTrue(Hash::check('NewStrongPass123!', $platformAdmin->password));
+    }
+
+    public function test_platform_admin_can_edit_a_company_and_the_change_is_logged(): void
+    {
+        $platformAdmin = User::factory()->create(['phone' => '5556666666', 'is_platform_admin' => true]);
+        $company = DB::table('companies')->insertGetId(['name' => 'Eski Firma']);
+
+        $this->actingAs($platformAdmin)->put(route('companies.update', $company), ['name' => 'Yeni Firma Adı'])
+            ->assertRedirect(route('companies.index'));
+
+        $this->assertDatabaseHas('companies', ['id' => $company, 'name' => 'Yeni Firma Adı']);
+        $this->assertDatabaseHas('company_history', ['company_id' => $company, 'actor_id' => $platformAdmin->id, 'previous_name' => 'Eski Firma', 'new_name' => 'Yeni Firma Adı']);
     }
 
     public function test_regular_user_cannot_access_platform_admin_pages(): void
