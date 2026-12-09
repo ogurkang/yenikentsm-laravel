@@ -62,12 +62,22 @@ final class PlatformAdminTest extends TestCase
     public function test_platform_admin_can_edit_a_company_and_the_change_is_logged(): void
     {
         $platformAdmin = User::factory()->create(['phone' => '5556666666', 'is_platform_admin' => true]);
+        $owner = User::factory()->create(['phone' => '5557777777', 'name' => 'Eski Yönetici']);
         $company = DB::table('companies')->insertGetId(['name' => 'Eski Firma']);
+        DB::table('company_memberships')->insert(['company_id' => $company, 'user_id' => $owner->id, 'is_owner' => true, 'active' => true]);
 
-        $this->actingAs($platformAdmin)->put(route('companies.update', $company), ['name' => 'Yeni Firma Adı'])
+        $this->actingAs($platformAdmin)->put(route('companies.update', $company), [
+            'name' => 'Yeni Firma Adı',
+            'admin_name' => 'Yeni Yönetici',
+            'admin_phone' => '5558888888',
+            'admin_password' => 'UpdatedPass123!',
+            'admin_password_confirmation' => 'UpdatedPass123!',
+        ])
             ->assertRedirect(route('companies.index'));
 
         $this->assertDatabaseHas('companies', ['id' => $company, 'name' => 'Yeni Firma Adı']);
+        $this->assertDatabaseHas('users', ['id' => $owner->id, 'name' => 'Yeni Yönetici', 'phone' => '5558888888']);
+        $this->assertTrue(Hash::check('UpdatedPass123!', User::query()->findOrFail($owner->id)->password));
         $this->assertDatabaseHas('company_history', ['company_id' => $company, 'actor_id' => $platformAdmin->id, 'previous_name' => 'Eski Firma', 'new_name' => 'Yeni Firma Adı']);
     }
 
@@ -77,5 +87,16 @@ final class PlatformAdminTest extends TestCase
 
         $this->actingAs($user)->get(route('platform.account'))->assertForbidden();
         $this->actingAs($user)->post(route('companies.store'))->assertForbidden();
+    }
+
+    public function test_platform_admin_sees_the_company_create_action_and_modal_form(): void
+    {
+        $platformAdmin = User::factory()->create(['phone' => '5557777777', 'is_platform_admin' => true]);
+
+        $this->actingAs($platformAdmin)->get(route('companies.index'))
+            ->assertOk()
+            ->assertSee('+ Firma ekle')
+            ->assertSee('company-create-modal')
+            ->assertSee('Yeni firma ve firma yöneticisi');
     }
 }

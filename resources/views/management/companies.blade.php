@@ -8,17 +8,22 @@
             <p class="text-body-secondary mb-0">Kayıtlı firmalar ve firma yöneticileri</p>
         </div>
         @if ($isPlatformAdmin)
-            <a class="btn btn-primary" href="#firma-ekle">+ Firma ekle</a>
+            <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#company-create-modal">+ Firma ekle</button>
         @endif
     </div>
     @if (session('status'))
         <div class="alert alert-success" role="status">{{ session('status') }}</div>
     @endif
     @if ($isPlatformAdmin)
-        <div class="card mb-4" id="firma-ekle">
-            <div class="card-body">
-                <h2 class="h5">Yeni firma ve firma yöneticisi</h2>
-                <p class="text-body-secondary">Firma oluştururken o firmaya ait ilk yönetici hesabını da oluşturun.</p>
+        <div class="modal fade" id="company-create-modal" tabindex="-1" aria-labelledby="company-create-modal-title" aria-hidden="true" @if ($errors->any()) data-open="true" @endif>
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="company-create-modal-title">Yeni firma ve firma yöneticisi</h2>
+                        <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-body-secondary">Firma oluştururken o firmaya ait ilk yönetici hesabını da oluşturun.</p>
                 <form action="{{ route('companies.store') }}" method="post" class="row g-3">
                     @csrf
                     @foreach (['company_name' => 'Firma adı', 'admin_name' => 'Firma yöneticisi adı', 'admin_phone' => 'Yönetici telefonu'] as $field => $label)
@@ -38,8 +43,13 @@
                     @if ($errors->any())
                         <div class="col-12 alert alert-danger" role="alert">{{ $errors->first() }}</div>
                     @endif
-                    <div class="col-12"><button class="btn btn-primary">Firmayı oluştur</button></div>
+                    <div class="col-12 d-flex justify-content-end gap-2">
+                        <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Vazgeç</button>
+                        <button class="btn btn-primary">Firmayı oluştur</button>
+                    </div>
                 </form>
+                    </div>
+                </div>
             </div>
         </div>
     @endif

@@ -1,8 +1,14 @@
 import 'admin-lte';
+import { Modal } from 'bootstrap';
 
 const themeSelect = document.querySelector('#market-theme');
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 const themeKey = 'ysm-theme';
+const companyCreateModal = document.querySelector('#company-create-modal');
+
+if (companyCreateModal?.dataset.open === 'true') {
+    new Modal(companyCreateModal).show();
+}
 
 function applyTheme(preference) {
     document.documentElement.dataset.bsTheme = preference === 'system'
