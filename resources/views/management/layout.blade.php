@@ -50,6 +50,9 @@
                         <option value="dark">Koyu</option>
                     </select>
                     @auth
+                        @if (auth()->user()->isPlatformAdmin())
+                            <a class="btn btn-sm btn-outline-secondary text-nowrap" href="{{ route('platform.account') }}">Hesabım</a>
+                        @endif
                         <form action="{{ route('logout') }}" method="post">
                             @csrf
                             <button class="btn btn-sm btn-outline-secondary text-nowrap">Çıkış yap</button>

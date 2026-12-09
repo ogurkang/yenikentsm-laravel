@@ -32,6 +32,7 @@ use App\Http\Controllers\Management\TreasuryCashCountController;
 use App\Http\Controllers\Management\TreasuryController;
 use App\Http\Controllers\Management\VehicleController;
 use App\Http\Controllers\Management\WarehouseController;
+use App\Http\Controllers\PlatformAdminController;
 use App\Support\StockThresholds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +55,10 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/cikis', [SessionController::class, 'destroy'])->name('logout');
 
     Route::get('/firmalar', function (Request $request) {
+        if ($request->user()->isPlatformAdmin()) {
+            return app(PlatformAdminController::class)->index($request);
+        }
+
         $companies = DB::table('company_memberships')
             ->join('companies', 'companies.id', '=', 'company_memberships.company_id')
             ->where('user_id', $request->user()->getKey())
@@ -62,8 +67,11 @@ Route::middleware('auth')->group(function (): void {
             ->orderBy('companies.id')
             ->paginate(25, ['companies.id', 'companies.name']);
 
-        return view('management.companies', compact('companies'));
+        return view('management.companies', ['companies' => $companies, 'isPlatformAdmin' => false]);
     })->name('companies.index');
+    Route::post('/firmalar', [PlatformAdminController::class, 'storeCompany'])->name('companies.store');
+    Route::get('/hesabim', [PlatformAdminController::class, 'account'])->name('platform.account');
+    Route::put('/hesabim', [PlatformAdminController::class, 'updateAccount'])->name('platform.account.update');
 
     Route::get('/firmalar/{company}/yonetim', function (Request $request, int $company, CompanyAuthorization $authorization, StockThresholds $thresholds) {
         $authorization->authorize($request->user(), $company, 'management.view');

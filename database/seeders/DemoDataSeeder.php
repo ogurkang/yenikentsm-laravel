@@ -21,6 +21,16 @@ class DemoDataSeeder extends Seeder
         );
         DB::table('users')->where('id', $actor->id)->update(['phone' => '5550000001']);
 
+        $platformPhone = substr(preg_replace('/[^0-9]/', '', (string) env('PLATFORM_ADMIN_PHONE')), -10);
+        $platformPassword = (string) env('PLATFORM_ADMIN_PASSWORD');
+        if (preg_match('/^5[0-9]{9}$/', $platformPhone) === 1 && $platformPassword !== '') {
+            $platformAdmin = User::query()->firstOrCreate(
+                ['phone' => $platformPhone],
+                ['name' => env('PLATFORM_ADMIN_NAME', 'Ana Yönetici'), 'email' => $platformPhone.'@ysdm.local', 'password' => $platformPassword],
+            );
+            $platformAdmin->forceFill(['is_platform_admin' => true])->save();
+        }
+
         $company = $this->firstOrCreate('companies', ['name' => 'DEMO - Yenikent Su Market']);
         DB::table('company_memberships')->updateOrInsert(
             ['company_id' => $company, 'user_id' => $actor->id],

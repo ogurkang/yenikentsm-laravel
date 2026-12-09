@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class SessionController extends Controller
@@ -25,6 +26,17 @@ final class SessionController extends Controller
         }
 
         $request->session()->regenerate();
+
+        if (! $request->user()->isPlatformAdmin()) {
+            $companyId = DB::table('company_memberships')
+                ->where('user_id', $request->user()->getKey())
+                ->where('active', true)
+                ->value('company_id');
+
+            if ($companyId !== null && DB::table('company_memberships')->where('user_id', $request->user()->getKey())->where('active', true)->count() === 1) {
+                return redirect()->route('management.dashboard', $companyId);
+            }
+        }
 
         return redirect()->intended(route('companies.index'));
     }
