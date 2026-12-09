@@ -1,0 +1,65 @@
+name: Deploy Laravel application
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_PORT: ${{ secrets.VPS_PORT }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, bcmath, ctype, curl, dom, fileinfo, intl, mysql, openssl, pdo, pdo_mysql, tokenizer, xml, zip
+          tools: composer
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install PHP dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/ysdm_deploy
+          chmod 600 ~/.ssh/ysdm_deploy
+          ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync application files
+        run: |
+          rsync -az --itemize-changes \
+            --exclude='.env' \
+            --exclude='vendor/' \
+            --exclude='node_modules/' \
+            --exclude='storage/' \
+            --exclude='ss/' \
+            --exclude='.git/' \
+            -e "ssh -i ~/.ssh/ysdm_deploy -p $VPS_PORT" \
+            ./ "$VPS_USER@$VPS_HOST:/var/www/ysdm/"
+
+      - name: Refresh Laravel application
+        run: |
+          ssh -i ~/.ssh/ysdm_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
+            'cd /var/www/ysdm && rm -f bootstrap/cache/*.php storage/framework/views/*.php && php artisan migrate --force && php artisan optimize'
